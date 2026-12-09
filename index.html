@@ -373,18 +373,19 @@
       const g = GAMES.find(x => x.id === id);
       if (!g) return;
       document.getElementById("detail-content").innerHTML = `
-        <div class="modal-body">
-          <div>
-            <img src="${g.img || "https://placehold.co/400x400/2b2d42/f8f9fa?text=Boardgame"}" alt="${g.name}" style="width:100%; border:2px solid #fff;" />
-            <p style="font-size:12px;">
-              ▶ Người chơi: ${g.players || ""}<br/>
-              ▶ Thời gian: ${g.time || ""}<br/>
-              ▶ Điểm BGG: ${g.bgg || ""}<br/>
-              ▶ Độ khó: ${g.diff || ""}<br/>
-              ▶ Tình trạng: ${g.status || ""}<br/>
-              ▶ Ngôn ngữ: ${g.lang || ""}
-            </p>
-          </div>
+        <div>
+  <div class="detail-thumb">
+    <img src="${g.img || "https://placehold.co/400x400/2b2d42/f8f9fa?text=Boardgame"}" alt="${g.name}" />
+  </div>
+  <p style="font-size:12px;">
+    ▶ Người chơi: ${g.players || ""}<br/>
+    ▶ Thời gian: ${g.time || ""}<br/>
+    ▶ Điểm BGG: ${g.bgg || ""}<br/>
+    ▶ Độ khó: ${g.diff || ""}<br/>
+    ▶ Tình trạng: ${g.status || ""}<br/>
+    ▶ Ngôn ngữ: ${g.lang || ""}
+  </p>
+</div>
           <div>
             <h2 style="margin-top:0; color:var(--gold);">${g.name}</h2>
             <div style="font-size:20px; font-weight:bold; margin-bottom:10px;">${formatVND(g.price)}</div>
