@@ -21,7 +21,7 @@
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
       border-bottom: 4px solid #110f1d; position: sticky; top: 0; z-index: 10;
     }
-    .nav-links { display: flex; gap: 14px; align-items: center; }
+    .nav-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .nav-links button, .bag-btn {
       background: transparent; color: #fff; border: 2px solid transparent;
       padding: 6px 10px; cursor: pointer; font-weight: bold;
@@ -59,6 +59,37 @@
       padding: 5px 10px; font-weight: bold; cursor: pointer; box-shadow: 2px 2px 0 var(--ink);
     }
 
+    .admin-box {
+      background: var(--panel); border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink); padding: 16px; margin-bottom: 20px;
+    }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: bold; }
+    .field input, .field textarea {
+      padding: 7px 9px; border: 2px solid var(--ink); background: #fff; font-size: 13px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    .admin-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .btn-primary {
+      background: var(--accent); color: #fff; border: 2px solid var(--ink);
+      padding: 8px 14px; font-weight: bold; cursor: pointer; box-shadow: 2px 2px 0 var(--ink);
+    }
+    .btn-sec {
+      background: var(--gold); color: var(--ink); border: 2px solid var(--ink);
+      padding: 8px 14px; font-weight: bold; cursor: pointer; box-shadow: 2px 2px 0 var(--ink);
+    }
+    pre.json-out {
+      background: #181626; color: #e2e8f0; padding: 12px; border: 2px solid var(--ink);
+      overflow-x: auto; font-size: 12px; max-height: 260px;
+    }
+    .manage-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 8px 0; border-bottom: 2px dashed #cbb894;
+    }
+
     dialog {
       border: 4px solid var(--ink); background: var(--nav); color: #fff;
       max-width: 720px; width: 92%; padding: 18px; box-shadow: 6px 6px 0 #000;
@@ -76,10 +107,11 @@
 </head>
 <body>
   <header>
-    <div><strong>🎲 KuroButa BOARDGAME SHOP</strong></div>
+    <div><strong>🎲 PIXEL BOARDGAME SHOP</strong></div>
     <div class="nav-links">
-      <button class="active" onclick="switchTab('shop', this)">▶ Kho Boardgame</button>
-      <button onclick="switchTab('rules', this)">Luật chơi PDF</button>
+      <button id="tab-shop" class="active" onclick="switchTab('shop')">▶ Kho Boardgame</button>
+      <button id="tab-rules" onclick="switchTab('rules')">Luật chơi PDF</button>
+      <button id="tab-admin" onclick="switchTab('admin')">Quản trị</button>
     </div>
     <button class="bag-btn" onclick="openBag()">🎒 Túi đồ ×<span id="bag-count">00</span></button>
   </header>
@@ -96,6 +128,105 @@
     <div id="rules-list"></div>
   </section>
 
+  <section class="container" id="admin-view" style="display:none;">
+    <div class="admin-box">
+      <h2 style="margin-top:0;">Quản trị — Thêm / Sửa Boardgame</h2>
+      <p style="font-size:13px; margin-top:0;">
+        Dữ liệu lưu trên trình duyệt để xem trước và xuất file JSON riêng cho từng game (<code>data/games/&lt;id&gt;.json</code>) đưa lên GitHub.
+      </p>
+      <form id="admin-form" onsubmit="handleSaveGame(event)">
+        <div class="form-grid">
+          <div class="field">
+            <label>ID / Slug tên file *</label>
+            <input id="f-id" required placeholder="vd: the-warp" oninput="this.value = slugify(this.value)" />
+          </div>
+          <div class="field">
+            <label>Tên boardgame *</label>
+            <input id="f-name" required placeholder="vd: The Warp" />
+          </div>
+          <div class="field">
+            <label>Giá bán (VNĐ) *</label>
+            <input id="f-price" type="number" min="0" step="1000" required placeholder="1100000" />
+          </div>
+          <div class="field">
+            <label>Nhãn góc ảnh</label>
+            <input id="f-badge" value="NEW SEAL" />
+          </div>
+          <div class="field">
+            <label>Tags / Cơ chế</label>
+            <input id="f-tags" placeholder="Dice, Economic, Strategy" />
+          </div>
+          <div class="field">
+            <label>Số người chơi</label>
+            <input id="f-players" placeholder="1-4 người" />
+          </div>
+          <div class="field">
+            <label>Thời gian chơi</label>
+            <input id="f-time" placeholder="80 phút" />
+          </div>
+          <div class="field">
+            <label>Điểm BGG</label>
+            <input id="f-bgg" placeholder="8.0" />
+          </div>
+          <div class="field">
+            <label>Độ khó</label>
+            <input id="f-diff" placeholder="3.1 / 5" />
+          </div>
+          <div class="field">
+            <label>Tình trạng</label>
+            <input id="f-status" value="Mới nguyên seal" />
+          </div>
+          <div class="field">
+            <label>Ngôn ngữ</label>
+            <input id="f-lang" value="Tiếng Anh" />
+          </div>
+          <div class="field">
+            <label>Đường dẫn ảnh (<code>img</code>)</label>
+            <input id="f-img" placeholder="images/ten-game.jpg hoặc https://..." />
+          </div>
+          <div class="field">
+            <label>Link luật chơi PDF (<code>pdf</code>)</label>
+            <input id="f-pdf" value="#" />
+          </div>
+          <div class="field">
+            <label>Link BGG (<code>bggUrl</code>)</label>
+            <input id="f-bggUrl" value="https://boardgamegeek.com" />
+          </div>
+          <div class="field full">
+            <label>Mô tả chi tiết (<code>desc</code>)</label>
+            <textarea id="f-desc" rows="3" placeholder="Mô tả nội dung, cơ chế chơi..."></textarea>
+          </div>
+        </div>
+        <div class="admin-actions">
+          <button type="submit" class="btn-primary">💾 Lưu & Cập nhật kệ</button>
+          <button type="button" class="btn-sec" onclick="resetAdminForm()">+ Làm mới form</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="admin-box">
+      <h3 style="margin-top:0;">Xuất file JSON riêng cho GitHub</h3>
+      <div class="admin-actions" style="margin-top:0; margin-bottom:10px;">
+        <button type="button" class="btn-sec" onclick="downloadSingleGameJson()">⬇ Tải file JSON của game đang chọn</button>
+        <button type="button" class="btn-sec" onclick="copyText('out-game-json')">📋 Copy JSON game</button>
+        <button type="button" class="btn-sec" onclick="copyText('out-index-json')">📋 Copy data/games/index.json</button>
+      </div>
+      <div class="field">
+        <label>Nội dung file riêng: <code>data/games/<span id="out-filename">game.json</span></code></label>
+        <pre class="json-out" id="out-game-json">{}</pre>
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label>Nội dung danh mục: <code>data/games/index.json</code></label>
+        <pre class="json-out" id="out-index-json">[]</pre>
+      </div>
+    </div>
+
+    <div class="admin-box">
+      <h3 style="margin-top:0;">Danh sách game hiện tại (<span id="admin-total">0</span>)</h3>
+      <div id="admin-game-list"></div>
+    </div>
+  </section>
+
   <dialog id="detail-modal">
     <button class="close-x" onclick="detailModal.close()">X</button>
     <div id="detail-content"></div>
@@ -108,33 +239,65 @@
   </dialog>
 
   <script>
+    const STORAGE_KEY = "pixel_boardgame_catalog_v1";
+    const BAG_KEY = "pixel_bag";
     let GAMES = [];
-    let bag = JSON.parse(localStorage.getItem("pixel_bag") || "[]");
+    let editingOriginalId = null;
+    let bag = JSON.parse(localStorage.getItem(BAG_KEY) || "[]");
+
     const detailModal = document.getElementById("detail-modal");
     const bagModal = document.getElementById("bag-modal");
 
+    const slugify = str => String(str || "")
+      .toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
     const formatVND = n => Number(n || 0).toLocaleString("vi-VN") + "đ";
 
+    function saveCatalogCache() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(GAMES));
+    }
+
     async function loadGamesFromSeparateFiles() {
+      const cached = localStorage.getItem(STORAGE_KEY);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            GAMES = parsed;
+            renderGames();
+            renderAdminList();
+            refreshJsonOutputs(GAMES[0]);
+            return;
+          }
+        } catch (_) {}
+      }
+
       try {
-        const resIndex = await fetch("./data/games/index.json");
+        const resIndex = await fetch("./data/games/index.json", { cache: "no-store" });
         const paths = await resIndex.json();
         const items = await Promise.all(
           paths.map(async p => {
-            const r = await fetch("./" + p.replace(/^\.\//, ""));
+            const cleanPath = String(p).replace(/^\.\//, "");
+            const r = await fetch("./" + cleanPath, { cache: "no-store" });
             return r.json();
           })
         );
         GAMES = items;
+        saveCatalogCache();
         renderGames();
+        renderAdminList();
+        refreshJsonOutputs(GAMES[0]);
       } catch (err) {
         document.getElementById("game-grid").innerHTML =
-          `<p>Không tải được dữ liệu từ <code>data/games/index.json</code>. Hãy kiểm tra đường dẫn hoặc chạy qua web server / GitHub Pages.</p>`;
+          `<p>Không tải được dữ liệu từ <code>data/games/index.json</code>. Bạn có thể qua tab <strong>Quản trị</strong> để tạo game mới hoặc kiểm tra lại file trên GitHub.</p>`;
       }
     }
 
     function saveBag() {
-      localStorage.setItem("pixel_bag", JSON.stringify(bag));
+      localStorage.setItem(BAG_KEY, JSON.stringify(bag));
       document.getElementById("bag-count").textContent = String(bag.length).padStart(2, "0");
     }
 
@@ -143,12 +306,16 @@
       if (game) { bag.push(game); saveBag(); }
     }
 
-    function switchTab(tab, btn) {
-      document.querySelectorAll(".nav-links button").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById("shop-view").style.display = tab === "shop" ? "block" : "none";
-      document.getElementById("rules-view").style.display = tab === "rules" ? "block" : "none";
+    function switchTab(tab) {
+      ["shop", "rules", "admin"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+        document.getElementById(t + "-view").style.display = t === tab ? "block" : "none";
+      });
       if (tab === "rules") renderRules();
+      if (tab === "admin") {
+        renderAdminList();
+        refreshJsonOutputs(buildGameFromForm());
+      }
     }
 
     function renderGames() {
@@ -160,7 +327,7 @@
         <article class="card">
           <div class="thumb-wrap" onclick="openDetail('${g.id}')">
             <span class="badge">${g.badge || "NEW SEAL"}</span>
-            <img src="${g.img}" alt="${g.name}" />
+            <img src="${g.img || "https://placehold.co/400x400/2b2d42/f8f9fa?text=Boardgame"}" alt="${g.name}" />
           </div>
           <div class="title" onclick="openDetail('${g.id}')">${g.name}</div>
           <div class="meta">${g.tags || ""}</div>
@@ -179,20 +346,20 @@
       document.getElementById("detail-content").innerHTML = `
         <div class="modal-body">
           <div>
-            <img src="${g.img}" alt="${g.name}" style="width:100%; border:2px solid #fff;" />
+            <img src="${g.img || "https://placehold.co/400x400/2b2d42/f8f9fa?text=Boardgame"}" alt="${g.name}" style="width:100%; border:2px solid #fff;" />
             <p style="font-size:12px;">
-              ▶ Người chơi: ${g.players}<br/>
-              ▶ Thời gian: ${g.time}<br/>
-              ▶ Điểm BGG: ${g.bgg}<br/>
-              ▶ Độ khó: ${g.diff}<br/>
-              ▶ Tình trạng: ${g.status}<br/>
-              ▶ Ngôn ngữ: ${g.lang}
+              ▶ Người chơi: ${g.players || ""}<br/>
+              ▶ Thời gian: ${g.time || ""}<br/>
+              ▶ Điểm BGG: ${g.bgg || ""}<br/>
+              ▶ Độ khó: ${g.diff || ""}<br/>
+              ▶ Tình trạng: ${g.status || ""}<br/>
+              ▶ Ngôn ngữ: ${g.lang || ""}
             </p>
           </div>
           <div>
             <h2 style="margin-top:0; color:var(--gold);">${g.name}</h2>
             <div style="font-size:20px; font-weight:bold; margin-bottom:10px;">${formatVND(g.price)}</div>
-            <p style="line-height:1.5;">${g.desc}</p>
+            <p style="line-height:1.5;">${g.desc || ""}</p>
             <div class="modal-actions">
               <button onclick="addToBag('${g.id}'); detailModal.close();">▶ Chọn game</button>
               <a href="${g.pdf || "#"}" target="_blank">📄 Luật chơi</a>
@@ -236,6 +403,133 @@
           <strong>${g.name}</strong> — <a href="${g.pdf || "#"}" target="_blank">Tải/Xem PDF luật chơi</a>
         </div>
       `).join("");
+    }
+
+    function buildGameFromForm() {
+      const rawId = document.getElementById("f-id").value.trim() || slugify(document.getElementById("f-name").value);
+      return {
+        id: rawId || "game-moi",
+        name: document.getElementById("f-name").value.trim() || "Tên Boardgame",
+        price: Number(document.getElementById("f-price").value || 0),
+        badge: document.getElementById("f-badge").value.trim() || "NEW SEAL",
+        tags: document.getElementById("f-tags").value.trim(),
+        players: document.getElementById("f-players").value.trim(),
+        time: document.getElementById("f-time").value.trim(),
+        bgg: document.getElementById("f-bgg").value.trim(),
+        diff: document.getElementById("f-diff").value.trim(),
+        status: document.getElementById("f-status").value.trim(),
+        lang: document.getElementById("f-lang").value.trim(),
+        img: document.getElementById("f-img").value.trim(),
+        desc: document.getElementById("f-desc").value.trim(),
+        pdf: document.getElementById("f-pdf").value.trim() || "#",
+        bggUrl: document.getElementById("f-bggUrl").value.trim() || "https://boardgamegeek.com"
+      };
+    }
+
+    function refreshJsonOutputs(gameObj) {
+      const g = gameObj && gameObj.id ? gameObj : (GAMES[0] || buildGameFromForm());
+      const fileName = `${g.id || "game-moi"}.json`;
+      document.getElementById("out-filename").textContent = fileName;
+      document.getElementById("out-game-json").textContent = JSON.stringify(g, null, 2);
+
+      const indexList = GAMES.map(item => `data/games/${item.id}.json`);
+      if (!indexList.includes(`data/games/${fileName}`)) {
+        indexList.push(`data/games/${fileName}`);
+      }
+      document.getElementById("out-index-json").textContent = JSON.stringify(indexList, null, 2);
+    }
+
+    function handleSaveGame(e) {
+      e.preventDefault();
+      const game = buildGameFromForm();
+      const targetId = editingOriginalId || game.id;
+      const existingIdx = GAMES.findIndex(x => x.id === targetId);
+
+      if (existingIdx >= 0) {
+        GAMES[existingIdx] = game;
+      } else {
+        GAMES.push(game);
+      }
+
+      editingOriginalId = game.id;
+      saveCatalogCache();
+      renderGames();
+      renderAdminList();
+      refreshJsonOutputs(game);
+      alert(`Đã lưu "${game.name}". Bạn có thể tải file ${game.id}.json và cập nhật index.json lên GitHub.`);
+    }
+
+    function editGameInAdmin(id) {
+      const g = GAMES.find(x => x.id === id);
+      if (!g) return;
+      editingOriginalId = g.id;
+      document.getElementById("f-id").value = g.id || "";
+      document.getElementById("f-name").value = g.name || "";
+      document.getElementById("f-price").value = g.price ?? 0;
+      document.getElementById("f-badge").value = g.badge || "NEW SEAL";
+      document.getElementById("f-tags").value = g.tags || "";
+      document.getElementById("f-players").value = g.players || "";
+      document.getElementById("f-time").value = g.time || "";
+      document.getElementById("f-bgg").value = g.bgg || "";
+      document.getElementById("f-diff").value = g.diff || "";
+      document.getElementById("f-status").value = g.status || "";
+      document.getElementById("f-lang").value = g.lang || "";
+      document.getElementById("f-img").value = g.img || "";
+      document.getElementById("f-pdf").value = g.pdf || "#";
+      document.getElementById("f-bggUrl").value = g.bggUrl || "https://boardgamegeek.com";
+      document.getElementById("f-desc").value = g.desc || "";
+      refreshJsonOutputs(g);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteGameFromCache(id) {
+      GAMES = GAMES.filter(x => x.id !== id);
+      saveCatalogCache();
+      renderGames();
+      renderAdminList();
+      refreshJsonOutputs(GAMES[0]);
+    }
+
+    function resetAdminForm() {
+      editingOriginalId = null;
+      document.getElementById("admin-form").reset();
+      document.getElementById("f-badge").value = "NEW SEAL";
+      document.getElementById("f-status").value = "Mới nguyên seal";
+      document.getElementById("f-lang").value = "Tiếng Anh";
+      document.getElementById("f-pdf").value = "#";
+      document.getElementById("f-bggUrl").value = "https://boardgamegeek.com";
+      refreshJsonOutputs(buildGameFromForm());
+    }
+
+    function renderAdminList() {
+      document.getElementById("admin-total").textContent = GAMES.length;
+      document.getElementById("admin-game-list").innerHTML = GAMES.map(g => `
+        <div class="manage-row">
+          <div>
+            <strong>${g.name}</strong> — <code>data/games/${g.id}.json</code> (${formatVND(g.price)})
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-sec" onclick="editGameInAdmin('${g.id}')">Sửa</button>
+            <button type="button" class="btn-add" onclick="deleteGameFromCache('${g.id}')">Xóa nháp</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function downloadSingleGameJson() {
+      const g = buildGameFromForm();
+      const blob = new Blob([JSON.stringify(g, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${g.id || "game-moi"}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function copyText(elementId) {
+      const text = document.getElementById(elementId).textContent;
+      navigator.clipboard?.writeText(text);
     }
 
     saveBag();
