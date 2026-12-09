@@ -41,8 +41,37 @@
       background: var(--panel); border: 3px solid var(--ink);
       box-shadow: 4px 4px 0 var(--ink); padding: 10px; display: flex; flex-direction: column;
     }
-    .thumb-wrap { position: relative; border: 2px solid var(--ink); aspect-ratio: 1 / 1; overflow: hidden; cursor: pointer; background: #ddd; }
-    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+   .thumb-wrap {
+  position: relative;
+  border: 2px solid var(--ink);
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  overflow: hidden;
+  cursor: pointer;
+  background: #181626;
+}
+.thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Đổi thành 'contain' nếu muốn giữ nguyên toàn bộ bìa không cắt mép */
+  object-position: center;
+  display: block;
+}
+.detail-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 260px;
+  border: 2px solid #fff;
+  overflow: hidden;
+  background: #181626;
+}
+.detail-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Hoặc 'contain' */
+  object-position: center;
+  display: block;
+}
     .badge {
       position: absolute; top: 6px; left: 6px; background: #14532d; color: #dcfce7;
       font-size: 11px; padding: 2px 6px; border: 2px solid var(--ink); font-weight: bold;
